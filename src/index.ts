@@ -7,6 +7,7 @@ import { container } from 'tsyringe';
 import { DEFAULT_SERVER_PORT, SERVICES } from './common/constants';
 import type { ConfigType } from './common/config';
 import { getApp } from './app';
+import { getTerminusOptions } from './terminusOptions';
 
 void (async (): Promise<void> => {
   const [app] = await getApp();
@@ -16,9 +17,7 @@ void (async (): Promise<void> => {
   const serverConfig = config.get('server');
   const port: number = serverConfig.port || DEFAULT_SERVER_PORT;
 
-  const stubHealthCheck = async (): Promise<void> => Promise.resolve();
-
-  const server = createTerminus(createServer(app), { healthChecks: { '/liveness': stubHealthCheck, onSignal: container.resolve('onSignal') } });
+  const server = createTerminus(createServer(app), getTerminusOptions(container));
 
   server.listen(port, () => {
     logger.info(`app started on port ${port}`);
